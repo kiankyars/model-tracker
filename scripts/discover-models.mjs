@@ -79,6 +79,12 @@ const manualReports = await Promise.all(datedReports.map(name => readJson(`resea
 queue = seedFromReports(queue, manualReports, catalog, now);
 const beforeIds = new Set(queue.candidates.map(item => item.id));
 queue = mergeCandidates(queue, observations, catalog, now, await readJson('data/corrections.json'));
+const exclusionCutoff = new Date(Date.parse(now) - 14 * 24 * 60 * 60 * 1000).toISOString();
+queue.candidates = queue.candidates.filter(item => !(
+  item.status === 'excluded'
+  && item.reason.startsWith('Publisher metadata identifies a quantized copy')
+  && item.last_seen < exclusionCutoff
+));
 const due = dueCandidates(queue, now);
 const byStatus = Object.fromEntries(['pending', 'tracked', 'duplicate', 'excluded'].map(status => [status, queue.candidates.filter(item => item.status === status).length]));
 const report = {

@@ -4,7 +4,7 @@ Find new language models and correct existing records using primary sources. The
 
 ## Discover
 
-Run `npm run discover`, keeping at least fourteen days of overlap with the last completed research report. It enumerates Models.dev, OpenRouter, global Hugging Face and ModelScope listings, and publisher feeds. It saves candidates in `data/candidates.json` and source diagnostics in `research/discovery/`.
+Run `npm run discover`, keeping at least fourteen days of overlap with the last completed research report. It enumerates Models.dev, OpenRouter, global Hugging Face and ModelScope listings, and publisher feeds. It saves candidates in `data/candidates.json` and source diagnostics in `research/discovery/`. Automatic exclusions of quantized copies are retained for fourteen days after their last observation; new observations restore them automatically.
 
 Read those diagnostics. Resume unfinished pagination with `npm run discover -- --resume REPORT`; a page limit, blocked request, missing credential or manual source is not a successful check. Follow `research/sources.json` for publisher changelogs, Arena, Artificial Analysis and Epoch checks that the collector cannot perform. Record the actual result of each check.
 
