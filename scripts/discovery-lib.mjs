@@ -475,7 +475,13 @@ export function mergeCandidates(queue, observations, catalog, now, corrections =
 
 export function formatCandidateQueue({ candidates, ...metadata }) {
   const fields = Object.entries(metadata).map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`);
-  return `{\n${fields.join('\n')}\n  "candidates": [\n${candidates.map(item => `    ${JSON.stringify(item)}`).join(',\n')}\n  ]\n}\n`;
+  const rows = candidates.map(item => {
+    const compact = item.status === 'excluded' && item.reason.startsWith('Publisher metadata identifies a quantized copy')
+      ? { ...item, sources: [] }
+      : item;
+    return `    ${JSON.stringify(compact)}`;
+  });
+  return `{\n${fields.join('\n')}\n  "candidates": [\n${rows.join(',\n')}\n  ]\n}\n`;
 }
 
 export function dueCandidates(queue, now) {
