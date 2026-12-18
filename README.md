@@ -45,7 +45,7 @@ Parameter notes identify nominal counts and their source conventions. A nominal 
 - `data/historical.json`: Primary-source historical additions.
 - `data/corrections.json`: Explicit corrections and aliases.
 - `data/research-metadata.json`: Research completion timestamp, created after the first research run.
-- `data/candidates.json`: Persistent discovery queue and review decisions.
+- `data/candidates/`: Persistent discovery queue and review decisions, split into four files to stay under GitHub's file limit.
 - `research/sources.json`, `research/discovery/`: Source registry and enumeration diagnostics.
 - `research/backfill/`: Historical candidate inventory, monthly review coverage and remaining work.
 - `public/api/`: Generated, untracked API artifacts.

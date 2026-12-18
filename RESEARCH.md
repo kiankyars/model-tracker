@@ -4,7 +4,7 @@ Find new language models and correct existing records using primary sources. The
 
 ## Discover
 
-Run `npm run discover`, keeping at least fourteen days of overlap with the last completed research report. It enumerates Models.dev, OpenRouter, global Hugging Face and ModelScope listings, and publisher feeds. It saves candidates in `data/candidates.json` and source diagnostics in `research/discovery/`. Automatic exclusions of quantized copies are retained for fourteen days after their last observation; new observations restore them automatically.
+Run `npm run discover`, keeping at least fourteen days of overlap with the last completed research report. It enumerates Models.dev, OpenRouter, global Hugging Face and ModelScope listings, and publisher feeds. It saves candidates in `data/candidates/` and source diagnostics in `research/discovery/`. Automatic exclusions of quantized copies are retained for fourteen days after their last observation; new observations restore them automatically.
 
 The queue omits per-source details for automatically excluded quantized copies. Their candidate IDs, exclusion reasons and observation dates remain; a fresh discovery rechecks and refreshes them.
 
@@ -42,7 +42,7 @@ Work by month and by publisher/model family. Apply the same scope to every year,
 
 ## Publish
 
-Save a structured `research/YYYY-MM-DD.json` report with the search window, checks, additions, corrections and unresolved questions. Set `data/research-metadata.json`'s `reviewed_at` to the research completion time; keep source retrieval timestamps tied to actual imports. Write `data/candidates.json` with `formatCandidateQueue` from `scripts/discovery-lib.mjs`, keeping one candidate per line.
+Save a structured `research/YYYY-MM-DD.json` report with the search window, checks, additions, corrections and unresolved questions. Set `data/research-metadata.json`'s `reviewed_at` to the research completion time; keep source retrieval timestamps tied to actual imports. Write the queue shards in `data/candidates/` with `writeCandidateQueue` from `scripts/candidate-queue.mjs`, keeping one candidate per line.
 
 Run `npm run check` and `git diff --check`. Make one commit per model addition or correction, including its evidence and generated catalog change. Commit workflow/interface changes separately. Push to `main`, verify the remote commit and successful Pages deployment, and read back changed live API records. A build failure or ambiguous claim is not a completed publication.
 

@@ -1,7 +1,8 @@
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectSource, dueCandidates, formatCandidateQueue, isoDate, mergeCandidates, reviewCandidate, seedFromReports } from './discovery-lib.mjs';
+import { collectSource, dueCandidates, isoDate, mergeCandidates, reviewCandidate, seedFromReports } from './discovery-lib.mjs';
+import { readCandidateQueue, writeCandidateQueue } from './candidate-queue.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -32,16 +33,14 @@ Discovery never changes or publishes the model catalog. Repository, provider and
 
 const readJson = async path => JSON.parse(await readFile(resolve(root, path), 'utf8'));
 const now = new Date().toISOString();
-let queue;
-try { queue = await readJson('data/candidates.json'); }
-catch (error) { if (error.code !== 'ENOENT') throw error; queue = { schema_version: '1.0', updated_at: now, candidates: [] }; }
+let queue = await readCandidateQueue(root);
 const catalog = await readJson('data/catalog.json');
 
 if (flags.review) {
   if (!flags.status || !flags.reason) throw new Error('--review requires --status and --reason');
   if (flags.model && !catalog.some(model => model.id === flags.model)) throw new Error('--model must be a published catalog ID');
   reviewCandidate(queue, flags.review, { status: flags.status, reason: flags.reason, model_id: flags.model, next_check: flags['next-check'], reviewed_at: now });
-  if (!flags['dry-run']) await writeJson('data/candidates.json', queue);
+  if (!flags['dry-run']) await writeCandidateQueue(root, queue);
   console.log(JSON.stringify(queue.candidates.find(item => item.id === flags.review), null, 2));
   process.exit(0);
 }
@@ -103,7 +102,7 @@ const report = {
 };
 const reportPath = flags.report || `research/discovery/${now.replace(/[:.]/g, '-')}.json`;
 if (!flags['dry-run']) {
-  await writeJson('data/candidates.json', queue);
+  await writeCandidateQueue(root, queue);
   await writeJson(reportPath, report);
 }
 console.log(JSON.stringify({ report: flags['dry-run'] ? null : reportPath, candidates: report.candidates.by_status, due_for_review: due.length, sources: sourceResults.map(source => ({ id: source.source_id, streams: source.streams.map(stream => ({ id: stream.stream_id, status: stream.status, count: stream.candidate_count, reason: stream.reason })) })) }, null, 2));
@@ -111,5 +110,5 @@ console.log(JSON.stringify({ report: flags['dry-run'] ? null : reportPath, candi
 async function writeJson(path, value) {
   const target = resolve(root, path);
   await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, path === 'data/candidates.json' ? formatCandidateQueue(value) : `${JSON.stringify(value, null, 2)}\n`);
+  await writeFile(target, `${JSON.stringify(value, null, 2)}\n`);
 }

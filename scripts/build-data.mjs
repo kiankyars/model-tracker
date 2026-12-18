@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCHEMA_VERSION, SOURCE_URL, catalogTimestamps, csv, mergeCatalog, statistics } from './data-lib.mjs';
+import { readCandidateQueue } from './candidate-queue.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pick = (value, fields) => Object.fromEntries(fields.filter(key => Object.hasOwn(value, key)).map(key => [key, value[key]]));
@@ -60,7 +61,7 @@ export async function buildData({ root = ROOT } = {}) {
   await writeJSON('public/api/v1/models.json', { ...envelope, models });
   const stats = statistics(models);
   await writeJSON('public/api/v1/stats.json', { ...envelope, ...stats });
-  await writeJSON('public/api/v1/candidates.json', publicCandidates(await read('data/candidates.json', { schema_version: '1.0', candidates: [] })));
+  await writeJSON('public/api/v1/candidates.json', publicCandidates(await readCandidateQueue(root)));
   await writeJSON('public/api/v1/coverage.json', publicCoverage(await read('research/backfill/coverage.json', { schema_version: '1.0', months: [] })));
   for (const model of models) await writeJSON(`public/api/v1/models/${model.slug}.json`, { schema_version: SCHEMA_VERSION, updated_at: envelope.updated_at, model });
   const months = stats.by_month.map(bucket => ({ month: bucket.month, count: bucket.total, path: `months/${bucket.month}.json` }));
