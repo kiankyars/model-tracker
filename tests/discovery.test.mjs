@@ -544,6 +544,19 @@ test('scope change reopens old automatic derivative exclusions without fresh obs
   assert.deepEqual(mergeCandidates(result, [], [], now), result);
 });
 
+test('a compacted quantization exclusion survives an unrelated resumed stream', () => {
+  const candidate = {
+    id: 'huggingface:lab/Model-INT4', name: 'Model-INT4', kind: 'model',
+    status: 'excluded', model_id: null,
+    reason: 'Publisher metadata identifies a quantized copy, not a newly trained model: base_model:quantized:lab/Model.',
+    first_seen: now, last_seen: now, last_reviewed: now, next_check: null,
+    review_method: 'publisher_metadata', sources: [],
+  };
+  const result = mergeCandidates({ schema_version: '1.0', updated_at: now, candidates: [candidate] }, [], [], now);
+  assert.equal(result.candidates[0].status, 'excluded');
+  assert.equal(result.candidates[0].review_method, 'publisher_metadata');
+});
+
 test('Epoch retains a nameless source row under its reference title and reports the source defect', async () => {
   const csv = 'Model,Organization,Publication date,Domain,Task,Link,Reference\n,Lab,2026-10-28,Language,Language modeling,https://lab.example/model,Developer announcement\n';
   const [result] = await collectEpoch({ ...source('epoch'), documentation: 'https://epoch.ai/data/ai-models' }, { ...options, fetcher: async () => new Response(csv) });

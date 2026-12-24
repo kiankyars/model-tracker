@@ -399,7 +399,7 @@ export function reconcileCatalogCandidates(queue, catalog, corrections, now) {
       delete entry.review_method;
       continue;
     }
-    if (entry.status === 'excluded' && entry.review_method === 'publisher_metadata' && !(entry.sources || []).some(metadataDisposition)) {
+    if (entry.status === 'excluded' && entry.review_method === 'publisher_metadata' && !entry.reason.startsWith('Publisher metadata identifies a quantized copy') && !(entry.sources || []).some(metadataDisposition)) {
       Object.assign(entry, { status: 'pending', reason: 'External-base lineage alone does not establish a community derivative. Verify the publisher and trained release under the company-release scope.', next_check: now });
       delete entry.review_method;
     }
