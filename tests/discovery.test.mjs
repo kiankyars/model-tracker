@@ -462,7 +462,7 @@ test('Hugging Face registry includes encoder-decoder text generation', async () 
   const { readFile } = await import('node:fs/promises');
   const registry = JSON.parse(await readFile(new URL('../research/sources.json', import.meta.url), 'utf8'));
   assert.ok(registry.sources.find(item => item.id === 'huggingface').tasks.includes('text2text-generation'));
-  for (const task of ['audio-text-to-text', 'video-text-to-text', 'image-to-text', 'visual-question-answering']) assert.ok(registry.sources.find(item => item.id === 'huggingface').tasks.includes(task));
+  for (const task of ['audio-text-to-text', 'audio-to-audio', 'video-text-to-text', 'image-to-text', 'visual-question-answering']) assert.ok(registry.sources.find(item => item.id === 'huggingface').tasks.includes(task));
 });
 
 test('ModelScope honors the live 50-row maximum and migrates failed old pagination without skipping offsets', async () => {
